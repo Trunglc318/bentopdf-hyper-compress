@@ -1,0 +1,20 @@
+# BaoThangAI Nén PDF — static site, compression runs in the browser (WASM).
+# No COOP/COEP needed: the engine does not use SharedArrayBuffer.
+[build]
+  command = "npm ci && node scripts/build-netlify.mjs"
+  publish = "site"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+
+[[headers]]
+  for = "/wasm/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/dist/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
