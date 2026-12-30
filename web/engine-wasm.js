@@ -20,17 +20,17 @@ export function createWasmEngine(ctx) {
   };
 
   const loadTimer = setTimeout(() => {
-    if (!ready && !failed) markFailed('Engine took too long to load. Reload the page to retry.');
+    if (!ready && !failed) markFailed('Engine nén tải quá lâu. Hãy tải lại trang để thử lại.');
   }, 30000);
 
   worker.addEventListener('error', (e) => {
     clearTimeout(loadTimer);
-    markFailed(`Worker failed to load: ${e.message || 'see the browser console'}`);
+    markFailed(`Không tải được bộ xử lý: ${e.message || 'xem console trình duyệt'}`);
   });
 
   worker.addEventListener('messageerror', () => {
     clearTimeout(loadTimer);
-    markFailed('Worker message could not be delivered');
+    markFailed('Không gửi được dữ liệu tới bộ xử lý');
   });
 
   worker.addEventListener('message', (e) => {
@@ -42,7 +42,7 @@ export function createWasmEngine(ctx) {
         ctx.setStatus('');
         ctx.onStateChange();
       } else {
-        markFailed(`Engine failed to load: ${error}`);
+        markFailed(`Không tải được engine nén: ${error}`);
       }
       return;
     }
@@ -57,7 +57,7 @@ export function createWasmEngine(ctx) {
   const post = (msg) =>
     new Promise((resolve, reject) => {
       if (failed) {
-        reject(new Error('engine unavailable'));
+        reject(new Error('engine nén chưa sẵn sàng'));
         return;
       }
       const id = ++seq;

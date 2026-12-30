@@ -161,14 +161,14 @@ export function initApp(createEngine) {
     div.className = 'tool-file-status';
     let span;
     if (f.status === 'compressing') {
-      span = withIcon('span', 'busy', 'hourglass-medium', 'Compressing...');
+      span = withIcon('span', 'busy', 'hourglass-medium', 'Đang nén...');
     } else if (f.status === 'failed') {
-      span = withIcon('span', 'err', 'x-circle', f.error || 'failed');
+      span = withIcon('span', 'err', 'x-circle', f.error || 'thất bại');
     } else if (f.status === 'done' && f.result) {
       const pct = 100 * (1 - f.result.compressedSize / f.result.originalSize);
       const text = f.result.compressedSize >= f.result.originalSize
-        ? 'No gain, original kept'
-        : `${fmtBytes(f.result.compressedSize)} (${pct >= 0.05 ? '-' + pct.toFixed(1) + '%' : 'same'})`;
+        ? 'Không giảm thêm, giữ bản gốc'
+        : `${fmtBytes(f.result.compressedSize)} (${pct >= 0.05 ? '-' + pct.toFixed(1) + '%' : 'như cũ'})`;
       span = withIcon('span', 'ok', 'check-circle', text);
     } else {
       return null;
@@ -199,7 +199,7 @@ export function initApp(createEngine) {
     const sub = document.createElement('div');
     sub.className = 'tool-file-sub';
     const bits = [];
-    if (f.pages) bits.push(`${f.pages} page${f.pages === 1 ? '' : 's'}`);
+    if (f.pages) bits.push(`${f.pages} trang`);
     bits.push(fmtBytes(f.bytes.byteLength));
     sub.append(bits.join(' '));
     const dots = document.createElement('span');
@@ -208,9 +208,9 @@ export function initApp(createEngine) {
     if (f.encrypted) {
       sub.append(dots.cloneNode(true));
       const lock = withIcon('span', 'lock-badge' + (f.verified ? ' unlocked' : ''),
-        f.verified ? 'lock-open' : 'lock', f.verified ? 'Unlocked' : 'Locked');
+        f.verified ? 'lock-open' : 'lock', f.verified ? 'Đã mở khoá' : 'Đang khoá');
       if (f.verified) {
-        lock.title = 'Change password';
+        lock.title = 'Đổi mật khẩu';
         lock.addEventListener('click', () => { f.verified = false; updateFileRow(f); });
       }
       sub.append(lock);
@@ -223,23 +223,23 @@ export function initApp(createEngine) {
       pwWrap.className = 'tool-file-pw';
       const pw = document.createElement('input');
       pw.type = 'password';
-      pw.placeholder = 'password';
+      pw.placeholder = 'mật khẩu PDF';
       pw.autocomplete = 'off';
       pw.value = f.password || '';
       pw.addEventListener('input', () => { f.password = pw.value; });
-      const unlock = withIcon('button', 'btn-ghost', 'lock-key', 'Unlock');
+      const unlock = withIcon('button', 'btn-ghost', 'lock-key', 'Mở khoá');
       unlock.type = 'button';
       const doUnlock = async () => {
         f.password = pw.value;
         if (!f.password) return;
         unlock.disabled = true;
-        unlock.lastChild.textContent = 'Checking...';
+        unlock.lastChild.textContent = 'Đang kiểm tra...';
         try {
           f.verified = await engine.verifyPassword(f);
-          f.pwError = f.verified ? '' : 'Wrong password';
+          f.pwError = f.verified ? '' : 'Sai mật khẩu';
         } catch (err) {
           f.verified = false;
-          f.pwError = (err && err.message) || 'Could not verify';
+          f.pwError = (err && err.message) || 'Không kiểm tra được mật khẩu';
         }
         updateFileRow(f);
       };
@@ -258,7 +258,7 @@ export function initApp(createEngine) {
     const actions = document.createElement('div');
     actions.className = 'tool-file-actions';
     if (f.status === 'done' && f.result && f.result.data) {
-      const save = withIcon('button', 'btn-ghost', 'download-simple', 'Save');
+      const save = withIcon('button', 'btn-ghost', 'download-simple', 'Lưu file');
       save.type = 'button';
       save.addEventListener('click', () => {
         downloadBlob(new Blob([f.result.data], { type: 'application/pdf' }),
@@ -270,7 +270,7 @@ export function initApp(createEngine) {
     rm.className = 'icon-x';
     rm.type = 'button';
     rm.appendChild(icon('x'));
-    rm.title = 'Remove';
+    rm.title = 'Bỏ file này';
     rm.disabled = running;
     rm.addEventListener('click', () => {
       const idx = files.indexOf(f);
@@ -395,7 +395,9 @@ export function initApp(createEngine) {
   function renderCompareRows(results, file, multi) {
     for (const r of results) {
       const tr = document.createElement('tr');
-      const label = multi ? `${file.name} - ${r.preset}` : r.preset;
+      const presetNames = { low: 'Thấp', medium: 'Trung bình', high: 'Cao', lossless: 'Không mất chất lượng', custom: 'Tuỳ chỉnh' };
+      const presetName = presetNames[r.preset] || r.preset;
+      const label = multi ? `${file.name} - ${presetName}` : presetName;
       const labelTd = cell(tr, label);
       if (r.warnings && r.warnings.length) labelTd.title = r.warnings.join('; ');
       if (r.error) {
@@ -408,11 +410,11 @@ export function initApp(createEngine) {
       cell(tr, fmtBytes(r.compressedSize));
       const pct = 100 * (1 - r.compressedSize / r.originalSize);
       const unchanged = r.compressedSize >= r.originalSize;
-      cell(tr, unchanged ? 'no gain' : `${pct.toFixed(1)}%`, unchanged ? 'saved none' : 'saved');
+      cell(tr, unchanged ? 'không giảm' : `${pct.toFixed(1)}%`, unchanged ? 'saved none' : 'saved');
       cell(tr, `${r.ms} ms`);
       const actions = cell(tr, '');
       if (r.data) {
-        const btn = withIcon('button', 'btn-ghost', 'download-simple', 'Save');
+        const btn = withIcon('button', 'btn-ghost', 'download-simple', 'Lưu file');
         btn.addEventListener('click', () => {
           downloadBlob(new Blob([r.data], { type: 'application/pdf' }),
             file.name.replace(/\.pdf$/i, '') + `-${r.preset}.pdf`);
@@ -456,7 +458,7 @@ export function initApp(createEngine) {
         f.status = 'compressing';
         f.result = null;
         updateFileRow(f);
-        setStatus(multi ? `Compressing ${i + 1} of ${files.length}` : 'Compressing...');
+        setStatus(multi ? `Đang nén file ${i + 1}/${files.length}...` : 'Đang nén...');
         let results;
         try {
           results = await engine.compress(f, jobs, targetSizeBytes);
@@ -493,11 +495,11 @@ export function initApp(createEngine) {
         }
       }
       if (multi && zipEntries.length) {
-        setStatus('Zipping...');
-        downloadBlob(makeZip(zipEntries), 'hyper-compressed.zip');
-        setStatus('Done. Zip downloaded.');
+        setStatus('Đang đóng gói ZIP...');
+        downloadBlob(makeZip(zipEntries), 'baothangai-nen-pdf.zip');
+        setStatus('Xong. Đã tải file ZIP.');
       } else {
-        setStatus('Done.');
+        setStatus('Xong.');
       }
     } finally {
       running = false;

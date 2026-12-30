@@ -1,9 +1,10 @@
 <!doctype html>
-<html lang="en">
+<html lang="vi">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Hyper Compress · BentoPDF</title>
+<title>BaoThangAI Nén PDF · Hyper Compress của BentoPDF</title>
+<meta name="description" content="Nén PDF ngay trong trình duyệt, giữ lớp chữ, không tải file lên máy chủ. Engine Hyper Compress của BentoPDF, giấy phép AGPL-3.0.">
 <link rel="icon" href="./images/logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="./app.css">
 </head>
@@ -18,34 +19,34 @@
     <path d="M56.7848 83L81.6279 107.19C83.5881 109.098 83.5881 112.192 81.6279 114.101L28.3925 165.936L0 138.29L56.7848 83Z" fill="#6366F1"/>
     </g>
     </svg>
-    <span class="bname">BentoPDF</span>
-    <span class="tname">Hyper Compress</span>
+    <span class="bname">BaoThangAI</span>
+    <span class="tname">Nén PDF</span>
   </a>
   <div class="nav-fill" aria-hidden="true"></div>
   <div class="tool-header-actions">
-    <button class="btn" id="addBtn" type="button"><span class="ic" data-icon="plus"></span>Add files</button>
-    <button class="btn-ghost" id="clearBtn" type="button" disabled><span class="ic" data-icon="trash"></span>Clear</button>
+    <button class="btn" id="addBtn" type="button"><span class="ic" data-icon="plus"></span>Thêm file</button>
+    <button class="btn-ghost" id="clearBtn" type="button" disabled><span class="ic" data-icon="trash"></span>Xoá hết</button>
   </div>
-  <a class="btn-ghost docs-link" href="/docs/"><span class="ic" data-icon="book-open"></span>Docs</a>
+  <a class="btn-ghost docs-link" href="https://hyper.bentopdf.com/docs/"><span class="ic" data-icon="book-open"></span>Hướng dẫn</a>
   </div>
 </header>
 
 <main class="frame tool-body">
   <section class="tool-left">
-    <div class="tool-dropzone" id="drop" role="button" tabindex="0" aria-label="Choose PDFs">
+    <div class="tool-dropzone" id="drop" role="button" tabindex="0" aria-label="Chọn file PDF">
       <div class="tool-dropzone-inner">
         <span class="ic" data-icon="upload-simple"></span>
-        <strong>Drop PDFs here</strong>
-        <span>or click to choose files</span>
+        <strong>Thả file PDF vào đây</strong>
+        <span>hoặc bấm để chọn file · file chỉ xử lý trong trình duyệt, không tải lên máy chủ</span>
       </div>
       <input id="file" type="file" accept="application/pdf,.pdf" multiple hidden>
     </div>
     <ul class="tool-file-list hidden" id="fileList"></ul>
-    <div class="addstrip hidden" id="addStrip"><span class="ic" data-icon="plus"></span>Drop more PDFs or click to add</div>
+    <div class="addstrip hidden" id="addStrip"><span class="ic" data-icon="plus"></span>Thả thêm PDF hoặc bấm để thêm</div>
     <div class="hidden" id="resultPanel">
       <table>
         <thead>
-          <tr><th>File - preset</th><th>Original</th><th>Result</th><th>Saved</th><th>Time</th><th></th></tr>
+          <tr><th>File - mức nén</th><th>Gốc</th><th>Kết quả</th><th>Giảm</th><th>Thời gian</th><th></th></tr>
         </thead>
         <tbody id="results"></tbody>
       </table>
@@ -54,23 +55,23 @@
 
   <aside class="tool-right">
     <div class="tool-field-group">
-      <span class="tool-field-label">Compression level</span>
+      <span class="tool-field-label">Mức nén</span>
       <select id="preset">
-        <option value="low">Low - quality 80, 200 dpi</option>
-        <option value="medium" selected>Medium - quality 50, 150 dpi</option>
-        <option value="high">High - quality 20, 72 dpi</option>
-        <option value="lossless">Lossless - no re-encoding</option>
-        <option value="__custom">Custom</option>
-        <option value="__all">Compare all four presets</option>
+        <option value="low">Thấp - chất lượng 80, 200 dpi</option>
+        <option value="medium" selected>Trung bình - chất lượng 50, 150 dpi</option>
+        <option value="high">Cao - chất lượng 20, 72 dpi</option>
+        <option value="lossless">Không mất chất lượng - không mã hoá lại ảnh</option>
+        <option value="__custom">Tuỳ chỉnh</option>
+        <option value="__all">So sánh cả bốn mức nén</option>
       </select>
     </div>
 
     <div class="tool-field-group">
-      <span class="tool-field-label">Target size (MB)</span>
-      <input id="targetSize" type="number" min="0" step="0.1" placeholder="none">
+      <span class="tool-field-label">Dung lượng đích (MB)</span>
+      <input id="targetSize" type="number" min="0" step="0.1" placeholder="không đặt">
     </div>
 
-    <label class="switch off" id="brotliSwitch" title="PDF 2.0 /BrotliDecode: smaller files; needs a Brotli-capable reader (MuPDF, Ghostscript, Firefox). Off while preserving PDF/A.">
+    <label class="switch off" id="brotliSwitch" title="PDF 2.0 /BrotliDecode: file nhỏ hơn; cần trình đọc hỗ trợ Brotli (MuPDF, Ghostscript, Firefox). Tắt khi giữ PDF/A.">
       <input type="checkbox" id="brotli">
       <span class="track"><span class="thumb"></span></span>
       <span>Brotli (PDF 2.0)</span>
@@ -78,30 +79,31 @@
     <label class="switch off" id="pdfaSwitch">
       <input type="checkbox" id="preserveConformance">
       <span class="track"><span class="thumb"></span></span>
-      <span>Preserve PDF/A</span>
+      <span>Giữ chuẩn PDF/A</span>
     </label>
 
     <hr class="tool-field-divider">
 
     <div class="opt-head">
-      <span class="tool-field-label"><span class="ic" data-icon="wrench"></span>Advanced options</span>
-      <button class="btn-ghost" id="reset" type="button"><span class="ic" data-icon="arrow-clockwise"></span>Reset</button>
+      <span class="tool-field-label"><span class="ic" data-icon="wrench"></span>Tuỳ chọn nâng cao</span>
+      <button class="btn-ghost" id="reset" type="button"><span class="ic" data-icon="arrow-clockwise"></span>Đặt lại</button>
     </div>
     <div id="options"></div>
 
     <div class="tool-apply">
-      <button class="btn" id="run" disabled>Compress</button>
-      <div id="status">Loading engine...</div>
+      <button class="btn" id="run" disabled>Nén PDF</button>
+      <div id="status">Đang tải engine nén...</div>
     </div>
   </aside>
 </main>
 
 <footer class="tool-footer">
   <div class="frame foot-inner">
-    <span>&copy; 2026 BentoPDF. Dual-licensed under AGPL-3.0 and Commercial License.</span>
+    <span>BaoThangAI Nén PDF · Engine Hyper Compress của BentoPDF · Giấy phép AGPL-3.0 (bản thương mại riêng của BentoPDF).</span>
     <nav aria-label="Footer">
-      <a href="/docs/">Docs</a>
-      <a href="https://github.com/alam00000/bentopdf-hyper-compress">GitHub</a>
+      <a href="https://hyper.bentopdf.com/docs/">Hướng dẫn</a>
+      <a href="https://github.com/Trunglc318/bentopdf-hyper-compress">Mã nguồn bản fork</a>
+      <a href="https://github.com/alam00000/bentopdf-hyper-compress">Mã nguồn gốc</a>
       <a href="https://www.npmjs.com/package/hyper-compress">npm</a>
       <a href="https://www.bentopdf.com">BentoPDF</a>
     </nav>
